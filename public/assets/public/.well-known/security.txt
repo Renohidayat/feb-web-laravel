@@ -1,0 +1,6 @@
+Contact: mailto:feb@unsap.ac.id
+Expires: 2027-05-23T00:00:00.000Z
+Preferred-Languages: id, en
+Canonical: https://feb.unsap.ac.id/.well-known/security.txt
+Policy: https://feb.unsap.ac.id/security-policy
+
