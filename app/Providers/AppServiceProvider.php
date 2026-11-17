@@ -43,15 +43,6 @@ class AppServiceProvider extends ServiceProvider
             
             // Simpan data di cache selama 120 detik (2 menit) agar tidak spam API Google
             $stats = Cache::remember('visitor_stats', 120, function () {
-                // Jangan panggil API Google Analytics saat mode development (lokal) agar tidak lemot/hang
-                if (app()->environment('local')) {
-                    return [
-                        'visitorsToday' => 123,
-                        'visitorsMonth' => 456,
-                        'visitorsTotal' => 789,
-                    ];
-                }
-
                 try {
                     // Tarik data dari Google Analytics
                     $today = Analytics::fetchTotalVisitorsAndPageViews(Period::days(1))->sum('activeUsers');

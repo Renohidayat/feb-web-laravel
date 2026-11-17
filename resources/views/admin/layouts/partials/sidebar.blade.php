@@ -56,13 +56,6 @@
             ])
 
             @include('admin.partials.menu-item', [
-                'route' => 'admin.study-programs.index',
-                'icon' => 'fas fa-book-open',
-                'label' => 'Program Studi',
-                'routeMatch' => 'admin.study-programs.*'
-            ])
-
-            @include('admin.partials.menu-item', [
                 'route' => 'admin.organizational-structures.index',
                 'icon' => 'fas fa-sitemap',
                 'label' => 'Struktur Organisasi',

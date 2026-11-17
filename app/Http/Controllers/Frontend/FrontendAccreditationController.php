@@ -142,7 +142,7 @@ class FrontendAccreditationController extends Controller
         
         // 🔥 ADD PT as a special "program" with key "Perguruan Tinggi"
         if ($ptHistorical->count() > 0) {
-            $groupedByProgram->prepend($ptHistorical, 'Perguruan Tinggi STIE Sebelas April');
+            $groupedByProgram->prepend($ptHistorical, 'Perguruan Tinggi UNIVERSITAS Sebelas April');
         }
 
         $stats = [

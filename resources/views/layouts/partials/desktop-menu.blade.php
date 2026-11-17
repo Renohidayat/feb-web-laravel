@@ -88,6 +88,9 @@
                                 <a href="{{ route('profile.kemahasiswaan') }}" class="nav-link-item flex items-center text-[13px] text-gray-600 hover:text-orange-600 transition-colors">
                                     <i class="fas fa-graduation-cap nav-icon w-5 text-gray-400 transition-all duration-300"></i> Bidang Kemahasiswaan
                                 </a>
+                                <a href="https://karir.unsap.ac.id/" target="_blank" class="nav-link-item flex items-center text-[13px] text-gray-600 hover:text-orange-600 transition-colors">
+                                    <i class="fas fa-briefcase nav-icon w-5 text-gray-400 transition-all duration-300"></i> Pusat Karir
+                                </a>
                                 <a href="{{ route('profile.accreditation.index') }}" class="nav-link-item flex items-center text-[13px] text-gray-600 hover:text-orange-600 transition-colors">
                                     <i class="fas fa-certificate nav-icon w-5 text-gray-400 transition-all duration-300"></i> Akreditasi
                                 </a>
@@ -168,6 +171,12 @@
    class="nav-link-item flex items-center text-[13px] text-gray-600 hover:text-orange-600 transition-colors">
     <i class="fas fa-layer-group nav-icon w-5 text-gray-400 transition-all duration-300"></i>
     Siuter
+</a>
+
+<a href="https://elibrary-unsap.com/" target="_blank"
+   class="nav-link-item flex items-center text-[13px] text-gray-600 hover:text-orange-600 transition-colors">
+    <i class="fas fa-book-reader nav-icon w-5 text-gray-400 transition-all duration-300"></i>
+    E-Library
 </a>
 
 

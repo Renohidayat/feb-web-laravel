@@ -1,142 +1,59 @@
-# Sistem Informasi Manajemen & Portal Web FEB UNSAP
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Proyek ini adalah sistem portal website resmi dan panel administrasi untuk Fakultas Ekonomi dan Bisnis (FEB) Universitas Sebelas April (UNSAP). Sistem ini dirancang menggunakan arsitektur Laravel dengan kombinasi TailwindCSS untuk antarmuka publik (*Frontend*) dan SB Admin 2 (Bootstrap) untuk panel pengelola (*Backend/Admin*).
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-## Spesifikasi Teknologi
+## About Laravel
 
-- **Framework:** Laravel 11.x
-- **Bahasa Pemrograman:** PHP 8.2+
-- **Database:** MySQL / MariaDB
-- **Frontend CSS:** TailwindCSS 3.x
-- **Backend Admin CSS:** SB Admin 2 (Bootstrap 4/5)
-- **Asset Bundler:** Vite
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## Fitur Utama
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-### 1. Manajemen Beranda & Konten (CMS)
-- **Hero Slider:** Manajemen *banner slider* dinamis pada halaman utama.
-- **Berita & Pengumuman:** Publikasi berita, pengkategorian, dan fitur berita unggulan (*featured news*).
-- **Agenda Kegiatan (Events):** Manajemen jadwal acara fakultas yang terintegrasi dengan beranda.
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-### 2. Akademik & Profil
-- **Profil Fakultas:** Sejarah, visi misi, struktur organisasi, dan profil dekanat.
-- **Program Studi:** Manajemen informasi khusus tiap prodi (S1 Manajemen, S1 Akuntansi, S2 Magister Manajemen), mencakup akreditasi, sambutan kaprodi, kurikulum, dan fasilitas. Dilengkapi kustomisasi tema warna.
-- **Direktori Pegawai:** Basis data untuk Dosen, Pejabat Struktural, dan Staf. Termasuk biodata lengkap, rekam jejak tridharma, dan sertifikasi.
-- **Beasiswa:** Informasi program beasiswa yang aktif.
+## Learning Laravel
 
-### 3. Panel Admin (Backend)
-- Dasbor analitik sederhana.
-- Antarmuka berbasis SB Admin 2 yang responsif dan mudah digunakan.
-- Fitur manajemen berkas gambar dengan opsi pembatalan/penghapusan gambar.
-- Keamanan menggunakan sistem autentikasi bawaan Laravel (Sanctum/Breeze/Jetstream).
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
 
----
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## Panduan Instalasi (Development Lokal)
+## Laravel Sponsors
 
-Ikuti langkah-langkah di bawah ini untuk menjalankan proyek secara lokal (di komputer Anda):
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-### Prasyarat
-- PHP >= 8.2
-- Composer 2.x
-- Node.js (v18+) & NPM
-- MySQL / MariaDB (bisa menggunakan XAMPP/Laragon)
+### Premium Partners
 
-### Langkah Instalasi
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
 
-1. **Clone Repositori**
-   ```bash
-   git clone <url-repo-anda>
-   cd public_html
-   ```
+## Contributing
 
-2. **Instalasi Dependensi PHP & Node**
-   ```bash
-   composer install
-   npm install
-   ```
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-3. **Konfigurasi Environment**
-   - Salin file `.env.example` menjadi `.env`:
-     ```bash
-     cp .env.example .env
-     ```
-   - Buka file `.env` dan atur kredensial database Anda:
-     ```env
-     DB_CONNECTION=mysql
-     DB_HOST=127.0.0.1
-     DB_PORT=3306
-     DB_DATABASE=nama_database_anda
-     DB_USERNAME=root
-     DB_PASSWORD=
-     ```
+## Code of Conduct
 
-4. **Generate Application Key & Symbolic Link Storage**
-   ```bash
-   php artisan key:generate
-   php artisan storage:link
-   ```
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-5. **Migrasi Database & Seeder**
-   *Pastikan database yang didefinisikan di `.env` sudah dibuat di MySQL.*
-   ```bash
-   php artisan migrate:fresh --seed
-   ```
-   *(Perintah `--seed` akan memasukkan data contoh seperti akun admin pertama, data prodi, dan kategori).*
+## Security Vulnerabilities
 
-6. **Kompilasi Aset CSS/JS**
-   ```bash
-   npm run build
-   ```
-   *(Atau jalankan `npm run dev` jika Anda ingin melakukan perubahan CSS Tailwind secara *realtime*).*
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-7. **Jalankan Server Lokal**
-   ```bash
-   php artisan serve
-   ```
-   Aplikasi sekarang dapat diakses di `http://127.0.0.1:8000`.
+## License
 
----
-
-## Panduan Deployment ke Hosting (cPanel / hPanel)
-
-Karena Anda menggunakan *shared hosting* (seperti Hostinger), berikut adalah tahapan pembaruannya:
-
-1. **Unggah File:**
-   - Kompres (ZIP) seluruh folder proyek kecuali folder `/node_modules`.
-   - Unggah dan ekstrak file ZIP ke dalam folder `public_html` atau domain yang dituju di File Manager hosting.
-   - *Catatan: Jika mengunggah sebagian fitur saja, cukup unggah file yang berubah ke direktori yang sesuai.*
-
-2. **Sinkronisasi Database:**
-   - Jalankan migrasi di terminal SSH hosting Anda:
-     ```bash
-     cd domains/feb.unsap.ac.id/public_html
-     php artisan migrate
-     ```
-   - Ketik `yes` jika ditanya *Application in production*.
-
-3. **Tautkan Storage (Sangat Penting untuk Gambar):**
-   - Jalankan perintah ini agar gambar yang di-*upload* dari panel admin bisa diakses publik:
-     ```bash
-     php artisan storage:link
-     ```
-
-4. **Bersihkan Cache:**
-   - Setelah *update* besar, selalu bersihkan *cache* aplikasi:
-     ```bash
-     php artisan optimize:clear
-     php artisan view:clear
-     php artisan config:clear
-     ```
-
-## Struktur Folder Utama
-
-- `/app/Models` & `/app/Http/Controllers`: Inti logika bisnis aplikasi.
-- `/resources/views/frontend`: Berisi semua antarmuka (Blade) untuk pengunjung website umum (berbasis TailwindCSS).
-- `/resources/views/admin`: Berisi antarmuka untuk panel admin (berbasis Bootstrap 4/SB Admin 2).
-- `/routes/frontend.php`: Konfigurasi rute untuk halaman publik.
-- `/routes/admin/*.php`: Konfigurasi rute khusus fitur administratif.
-- `/public/storage`: Direktori tempat semua *upload* gambar/dokumen disimpan (setelah di-*link*).
-
----
-*Dibuat khusus untuk Fakultas Ekonomi dan Bisnis, Universitas Sebelas April.*
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

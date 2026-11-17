@@ -288,12 +288,12 @@
 </div>
 
 {{-- CKEditor 5 CDN --}}
-<script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.js"></script>
+<script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/super-build/ckeditor.js"></script>
 
 <script>
 let editorInstance;
 
-ClassicEditor
+CKEDITOR.ClassicEditor
     .create(document.querySelector('#contentTemplate'), {
         toolbar: {
             items: [
@@ -304,8 +304,9 @@ ClassicEditor
                 '|', 'alignment',
                 '|', 'numberedList', 'bulletedList',
                 '|', 'outdent', 'indent',
+                '|', 'insertTable',
                 '|', 'blockQuote', 'horizontalLine',
-                '|', 'removeFormat'
+                '|', 'removeFormat', 'sourceEditing'
             ],
             shouldNotGroupWhenFull: true
         },
@@ -333,12 +334,20 @@ ClassicEditor
         },
         alignment: {
             options: ['left', 'center', 'right', 'justify']
-        }
+        },
+        removePlugins: [
+            'ExportPdf', 'ExportWord', 'CKBox', 'CKFinder', 'EasyImage',
+            'RealTimeCollaborativeComments', 'RealTimeCollaborativeTrackChanges',
+            'RealTimeCollaborativeRevisionHistory', 'PresenceList', 'Comments',
+            'TrackChanges', 'TrackChangesData', 'RevisionHistory',
+            'Pagination', 'WProofreader', 'MathType', 'SlashCommand',
+            'Template', 'DocumentOutline', 'FormatPainter', 'TableOfContents',
+            'PasteFromOfficeEnhanced', 'CaseChange',
+            'AIAssistant', 'OpenAITextAdapter'
+        ]
     })
     .then(editor => {
         editorInstance = editor;
-        editor.execute('fontSize', { value: '12pt' });
-        editor.execute('fontFamily', { value: 'Times New Roman, Times, serif' });
         console.log('✓ CKEditor Ready');
     })
     .catch(error => {

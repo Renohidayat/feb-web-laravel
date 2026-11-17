@@ -218,6 +218,40 @@
 
         @endforeach
 
+        <li>
+
+            <a href="https://elibrary-unsap.com/" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center text-slate-400 hover:text-white transition-all duration-300">
+
+                <i class="fas fa-chevron-right text-[10px] text-slate-600 group-hover:text-unsap-yellow mr-3 transition-colors"></i>
+
+                <span class="group-hover:translate-x-1 transition-transform">
+
+                    E-Library
+
+                </span>
+
+            </a>
+
+        </li>
+
+        <li>
+
+            <a href="https://karir.unsap.ac.id/" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center text-slate-400 hover:text-white transition-all duration-300">
+
+                <i class="fas fa-chevron-right text-[10px] text-slate-600 group-hover:text-unsap-yellow mr-3 transition-colors"></i>
+
+                <span class="group-hover:translate-x-1 transition-transform">
+
+                    Pusat Karir
+
+                </span>
+
+            </a>
+
+        </li>
+
     </ul>
 
 </div>

@@ -47,6 +47,7 @@
                     <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-3">Fasilitas</div>
                     <a href="{{ route('profile.sarana') }}" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Sarana Prasarana</a>
                     <a href="{{ route('profile.kemahasiswaan') }}" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Bidang Kemahasiswaan</a>
+                    <a href="https://karir.unsap.ac.id/" target="_blank" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Pusat Karir</a>
                     <a href="{{ route('profile.accreditation.index') }}" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Akreditasi</a>
                     <a href="{{ route('facilities.index') }}" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Fasilitas Umum</a>
                 </div>
@@ -65,6 +66,7 @@
                     <a href="{{ route('study-programs.index') }}" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Program Studi</a>
                     <a href="https://lms.unsap.ac.id" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">LMS (E-Learning)</a>
                     <a href="https://siuter.unsap.ac.id" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Siuter</a>
+                    <a href="https://elibrary-unsap.com/" target="_blank" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">E-Library</a>
                     <a href="{{ route('lecturers.index') }}" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Dosen & Pegawai</a>
                     <a href="{{ route('scholarships.index') }}" class="block py-2 text-[13px] text-gray-600 hover:text-orange-600">Beasiswa</a>
                     

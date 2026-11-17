@@ -33,7 +33,12 @@ class AppPolicy implements Preset
                 'https://cdn.jsdelivr.net',
                 'https://cdnjs.cloudflare.com',
             ])
-            ->add(Directive::CONNECT, Keyword::SELF)
+            ->add(Directive::CONNECT, [
+                Keyword::SELF,
+                'https://cdn.jsdelivr.net',
+                'https://fast.wistia.com',
+                'https://cdn.ckeditor.com',
+            ])
             ->add(Directive::FORM_ACTION, Keyword::SELF)
             ->add(Directive::FRAME_ANCESTORS, Keyword::SELF)
             ->add(Directive::BASE, Keyword::SELF)
@@ -45,6 +50,7 @@ class AppPolicy implements Preset
                 'https://www.youtube.com',
                 'https://fast.wistia.com',
                 'https://fast.wistia.net',
+                'https://cdn.ckeditor.com',
             ]);
     }
 }

@@ -290,7 +290,7 @@
 </div>
 
 {{-- CKEditor 5 CDN --}}
-<script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.js"></script>
+<script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/super-build/ckeditor.js"></script>
 
 <script>
 let editorInstance;
@@ -300,8 +300,8 @@ let fieldId = 1;
 // Load existing form fields dari database
 const existingFields = @json(old('form_fields', $letterTemplate->form_fields ?? []));
 
-// Initialize CKEditor
-ClassicEditor
+// Initialize CKEditor (super-build)
+CKEDITOR.ClassicEditor
     .create(document.querySelector('#contentTemplate'), {
         toolbar: {
             items: [
@@ -312,8 +312,9 @@ ClassicEditor
                 '|', 'alignment',
                 '|', 'numberedList', 'bulletedList',
                 '|', 'outdent', 'indent',
+                '|', 'insertTable',
                 '|', 'blockQuote', 'horizontalLine',
-                '|', 'removeFormat'
+                '|', 'removeFormat', 'sourceEditing'
             ],
             shouldNotGroupWhenFull: true
         },
@@ -341,7 +342,18 @@ ClassicEditor
         },
         alignment: {
             options: ['left', 'center', 'right', 'justify']
-        }
+        },
+        // Super-build: remove premium/collab plugins not needed
+        removePlugins: [
+            'ExportPdf', 'ExportWord', 'CKBox', 'CKFinder', 'EasyImage',
+            'RealTimeCollaborativeComments', 'RealTimeCollaborativeTrackChanges',
+            'RealTimeCollaborativeRevisionHistory', 'PresenceList', 'Comments',
+            'TrackChanges', 'TrackChangesData', 'RevisionHistory',
+            'Pagination', 'WProofreader', 'MathType', 'SlashCommand',
+            'Template', 'DocumentOutline', 'FormatPainter', 'TableOfContents',
+            'PasteFromOfficeEnhanced', 'CaseChange',
+            'AIAssistant', 'OpenAITextAdapter'
+        ]
     })
     .then(editor => {
         editorInstance = editor;

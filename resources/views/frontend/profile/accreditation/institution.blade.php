@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Akreditasi Perguruan Tinggi - STIE Sebelas April')
+@section('title', 'Akreditasi Perguruan Tinggi - UNIVERSITAS Sebelas April')
 
 @section('content')
 <!-- Hero Section -->
@@ -25,7 +25,7 @@
             </div>
             <h1 class="text-4xl md:text-5xl font-bold mb-4">Akreditasi Perguruan Tinggi</h1>
             <p class="text-xl text-blue-100">
-                Status akreditasi institusi STIE Sebelas April Sumedang
+                Status akreditasi institusi UNIVERSITAS Sebelas April Sumedang
             </p>
         </div>
     </div>
