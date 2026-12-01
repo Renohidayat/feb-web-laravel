@@ -268,7 +268,7 @@
                                                id="is_active" 
                                                name="is_active" 
                                                value="1"
-                                               {{ old('is_active', true) ? 'checked' : '' }}
+                                               {{ (old('_token') ? old('is_active') : true) ? 'checked' : '' }}
                                                onchange="handleActiveChange()">
                                         <label class="form-check-label fw-bold" for="is_active">
                                             <i class="fas fa-check-circle text-success me-1"></i> Aktifkan akreditasi ini

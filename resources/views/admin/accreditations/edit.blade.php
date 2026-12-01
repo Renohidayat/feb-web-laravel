@@ -24,6 +24,21 @@
                     <h6 class="m-0 fw-bold text-primary"><i class="fas fa-certificate me-2"></i>Formulir Edit Akreditasi</h6>
                 </div>
                 <div class="card-body">
+                    {{-- ✅ ERROR DISPLAY --}}
+                    @if($errors->any())
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <h6 class="alert-heading mb-2">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Terjadi Kesalahan!
+                            </h6>
+                            <ul class="mb-0 small">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
                     <form action="{{ route('admin.accreditations.update', $accreditation) }}" method="POST" enctype="multipart/form-data" id="accreditationForm">
                         @csrf
                         @method('PUT')
@@ -224,7 +239,7 @@
                                         @if($accreditation->certificate_file)
                                             <span class="text-muted">(Opsional - kosongkan jika tidak ingin mengubah)</span>
                                         @else
-                                            <span class="text-danger">*</span>
+                                            <span class="text-muted">(Opsional)</span>
                                         @endif
                                     </label>
                                     <input type="file" 
@@ -276,15 +291,36 @@
                             </h6>
                             <div class="card bg-light border-0">
                                 <div class="card-body">
-                                    <div class="form-check form-switch">
+                                    {{-- ✅ Active Checkbox --}}
+                                    <div class="form-check form-switch mb-3">
                                         <input class="form-check-input" 
                                                type="checkbox" 
                                                id="is_active" 
                                                name="is_active" 
                                                value="1"
-                                               {{ old('is_active', $accreditation->is_active) ? 'checked' : '' }}>
-                                        <label class="form-check-label fw-bold" for="is_active">Aktifkan akreditasi ini</label>
-                                        <small class="d-block text-muted">Akreditasi yang aktif akan ditampilkan di website.</small>
+                                               {{ (old('_token') ? old('is_active') : $accreditation->is_active) ? 'checked' : '' }}
+                                               onchange="handleActiveChange()">
+                                        <label class="form-check-label fw-bold" for="is_active">
+                                            <i class="fas fa-check-circle text-success me-1"></i> Aktifkan akreditasi ini
+                                        </label>
+                                        <small class="d-block text-muted mt-1">Akreditasi yang aktif akan ditampilkan di halaman publik website.</small>
+                                    </div>
+
+                                    {{-- ✅ Historical Checkbox --}}
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               id="is_historical" 
+                                               name="is_historical" 
+                                               value="1"
+                                               {{ (old('_token') ? old('is_historical') : $accreditation->is_historical) ? 'checked' : '' }}
+                                               onchange="handleHistoricalChange()">
+                                        <label class="form-check-label fw-bold text-warning" for="is_historical">
+                                            <i class="fas fa-history me-1"></i> Tandai sebagai Data Riwayat
+                                        </label>
+                                        <small class="d-block text-muted mt-1">
+                                            ⚠️ <strong>Data riwayat akan langsung masuk ke halaman "Riwayat Akreditasi"</strong> tanpa menunggu masa berlaku habis.
+                                        </small>
                                     </div>
                                 </div>
                             </div>
@@ -433,6 +469,22 @@ function toggleCategoryField() {
         categoryField.style.display = 'none';
         programLabel.textContent = 'Perguruan Tinggi';
         // Don't clear category on edit, just hide
+    }
+}
+
+function handleHistoricalChange() {
+    const historicalCheckbox = document.getElementById('is_historical');
+    const activeCheckbox = document.getElementById('is_active');
+    if (historicalCheckbox.checked) {
+        activeCheckbox.checked = false;
+    }
+}
+
+function handleActiveChange() {
+    const historicalCheckbox = document.getElementById('is_historical');
+    const activeCheckbox = document.getElementById('is_active');
+    if (activeCheckbox.checked && historicalCheckbox.checked) {
+        historicalCheckbox.checked = false;
     }
 }
 

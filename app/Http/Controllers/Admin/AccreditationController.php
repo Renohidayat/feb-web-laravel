@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Accreditation;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
 class AccreditationController extends Controller
@@ -109,145 +111,21 @@ class AccreditationController extends Controller
      */
     public function store(Request $request)
     {
-        // Validation
-        $validated = $request->validate([
-            'type' => [
-                'required',
-                Rule::in(array_keys(Accreditation::types()))
-            ],
-            'category' => [
-                'nullable',
-                'string',
-                'max:100'
-            ],
-            
-            'study_program' => 'required|string|max:255',
-            'grade' => [
-                'required',
-                Rule::in(array_keys(Accreditation::grades()))
-            ],
-            'accreditation_body' => 'required|string|max:100',
-            'certificate_number' => [
-                'nullable',
-                'string',
-                'max:100',
-                Rule::unique('accreditations')
-                    ->where('type', $request->type)
-                    ->where('study_program', $request->study_program)
-            ],
-            'valid_from' => 'nullable|date|before_or_equal:valid_until',
-            'valid_until' => 'required|date',
-            'description' => 'nullable|string|max:2000',
-            
-            'certificate_file' => [
-                'nullable',
-                'file',
-                'mimes:pdf',
-                'max:5120', // 5MB
-            ],
-            
-            'is_active' => 'boolean',
-            'is_historical' => 'boolean',
-        ], [
-            'type.required' => 'Tipe akreditasi wajib dipilih',
-            'type.in' => 'Tipe akreditasi tidak valid',
-            'study_program.required' => 'Nama program/institusi wajib diisi',
-            'grade.required' => 'Peringkat akreditasi wajib dipilih',
-            'accreditation_body.required' => 'Lembaga akreditasi wajib dipilih',
-            'certificate_file.mimes' => 'File harus berupa PDF',
-            'certificate_file.max' => 'Ukuran file maksimal 5MB',
-            'certificate_number.unique' => 'Nomor sertifikat sudah terdaftar untuk tipe dan program ini',
-            'valid_until.required' => 'Tanggal berlaku sampai wajib diisi',
-            'valid_from.before_or_equal' => 'Tanggal berlaku dari harus sebelum atau sama dengan tanggal berlaku sampai',
-        ]);
+        $validated = $this->validateAccreditation($request);
+        $uploadedFile = $this->uploadCertificateFile(
+            $request,
+            $validated['type'],
+            $validated['study_program']
+        );
+        $validated['certificate_file'] = $uploadedFile;
 
-        // Handle checkboxes
-        $validated['is_active'] = $request->has('is_active');
-        $validated['is_historical'] = $request->has('is_historical');
-
-        // ✅ LOGIC: Jika historical = true, maka active harus false
-        if ($validated['is_historical']) {
-            $validated['is_active'] = false;
-        }
-
-        // Handle PDF file upload
-        if ($request->hasFile('certificate_file')) {
-            try {
-                $file = $request->file('certificate_file');
-                
-                // ✅ Validasi MIME type secara ketat
-                $allowedMimes = ['application/pdf'];
-                if (!in_array($file->getMimeType(), $allowedMimes)) {
-                    return back()->withErrors([
-                        'certificate_file' => 'File harus berupa PDF yang valid'
-                    ])->withInput();
-                }
-                
-                // ✅ Validasi extension
-                if (strtolower($file->getClientOriginalExtension()) !== 'pdf') {
-                    return back()->withErrors([
-                        'certificate_file' => 'File harus memiliki ekstensi .pdf'
-                    ])->withInput();
-                }
-                
-                // ✅ Validasi file readable
-                if (!$file->isValid()) {
-                    return back()->withErrors([
-                        'certificate_file' => 'File tidak valid atau corrupt'
-                    ])->withInput();
-                }
-                
-                // Generate secure filename
-                $typePrefix = str_replace('_', '-', $validated['type']);
-                $programSlug = Str::slug(Str::limit($validated['study_program'], 50));
-                $filename = $typePrefix . '_' . 
-                            $programSlug . '_' . 
-                            time() . '_' . 
-                            uniqid() . 
-                            '.pdf';
-                
-                // ✅ Store file dengan error handling
-                $path = $file->storeAs('accreditations', $filename, 'public');
-                
-                if (!$path) {
-                    throw new \Exception('Gagal menyimpan file ke storage');
-                }
-                
-                // ✅ Verify file tersimpan
-                if (!Storage::disk('public')->exists($path)) {
-                    throw new \Exception('File tidak ditemukan setelah upload');
-                }
-                
-                $validated['certificate_file'] = $path;
-                
-                Log::info('File uploaded successfully', [
-                    'filename' => $filename,
-                    'path' => $path,
-                    'size' => $file->getSize()
-                ]);
-                
-            } catch (\Exception $e) {
-                Log::error('File upload error', [
-                    'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
-                ]);
-                
-                return back()->withErrors([
-                    'certificate_file' => 'Gagal mengupload file: ' . $e->getMessage()
-                ])->withInput();
-            }
-        } else {
-            $validated['certificate_file'] = null;
-        }
-
-        // ✅ Database transaction untuk data integrity
         DB::beginTransaction();
-        
+
         try {
             $accreditation = Accreditation::create($validated);
-            
+
             DB::commit();
-            
+
             Log::info('Accreditation created successfully', [
                 'id' => $accreditation->id,
                 'type' => $validated['type'],
@@ -266,25 +144,23 @@ class AccreditationController extends Controller
             return redirect()
                 ->route('admin.accreditations.index')
                 ->with('success', $successMessage);
-                
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
-            
-            // ✅ Rollback: Delete uploaded file jika database insert gagal
-            if (isset($validated['certificate_file']) && $validated['certificate_file']) {
-                Storage::disk('public')->delete($validated['certificate_file']);
+
+            if ($uploadedFile) {
+                Storage::disk('public')->delete($uploadedFile);
                 Log::info('Rolled back file upload', [
-                    'file' => $validated['certificate_file']
+                    'file' => $uploadedFile
                 ]);
             }
-            
+
             Log::error('Database insert error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return back()->withErrors([
-                'error' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()
+                'error' => $this->friendlyDatabaseErrorMessage($e, 'menyimpan data')
             ])->withInput();
         }
     }
@@ -298,7 +174,7 @@ class AccreditationController extends Controller
         $categories = Accreditation::categories();
         $grades = Accreditation::grades();
         $bodies = Accreditation::accreditationBodies();
-        
+
         return view('admin.accreditations.edit', compact('accreditation', 'types', 'categories', 'grades', 'bodies'));
     }
 
@@ -307,141 +183,33 @@ class AccreditationController extends Controller
      */
     public function update(Request $request, Accreditation $accreditation)
     {
-        $validated = $request->validate([
-            'type' => [
-                'required',
-                Rule::in(array_keys(Accreditation::types()))
-            ],
-            'category' => [
-                'nullable',
-                'string',
-                'max:100'
-            ],
-            
-            'study_program' => 'required|string|max:255',
-            'grade' => [
-                'required',
-                Rule::in(array_keys(Accreditation::grades()))
-            ],
-            'accreditation_body' => 'required|string|max:100',
-            'certificate_number' => [
-                'nullable',
-                'string',
-                'max:100',
-                Rule::unique('accreditations')
-                    ->ignore($accreditation->id)
-                    ->where('type', $request->type)
-                    ->where('study_program', $request->study_program)
-            ],
-            'valid_from' => 'nullable|date|before_or_equal:valid_until',
-            'valid_until' => 'required|date',
-            'description' => 'nullable|string|max:2000',
-            
-            'certificate_file' => [
-                'nullable',
-                'file',
-                'mimes:pdf',
-                'max:5120',
-            ],
-            
-            'is_active' => 'boolean',
-            'is_historical' => 'boolean',
-        ], [
-            'certificate_file.mimes' => 'File harus berupa PDF',
-            'certificate_file.max' => 'Ukuran file maksimal 5MB',
-            'valid_from.before_or_equal' => 'Tanggal berlaku dari harus sebelum atau sama dengan tanggal berlaku sampai',
-        ]);
+        $validated = $this->validateAccreditation($request, $accreditation);
+        $newUploadedFile = $this->uploadCertificateFile(
+            $request,
+            $validated['type'],
+            $validated['study_program']
+        );
+        $oldFile = $accreditation->certificate_file;
 
-        // Handle checkboxes
-        $validated['is_active'] = $request->has('is_active');
-        $validated['is_historical'] = $request->has('is_historical');
-
-        // ✅ LOGIC: Jika historical = true, maka active harus false
-        if ($validated['is_historical']) {
-            $validated['is_active'] = false;
-        }
-
-        // Handle PDF file upload if new file provided
-        if ($request->hasFile('certificate_file')) {
-            try {
-                $file = $request->file('certificate_file');
-                
-                // Validasi MIME type
-                if (!in_array($file->getMimeType(), ['application/pdf'])) {
-                    return back()->withErrors([
-                        'certificate_file' => 'File harus berupa PDF yang valid'
-                    ])->withInput();
-                }
-                
-                // Validasi extension
-                if (strtolower($file->getClientOriginalExtension()) !== 'pdf') {
-                    return back()->withErrors([
-                        'certificate_file' => 'File harus memiliki ekstensi .pdf'
-                    ])->withInput();
-                }
-                
-                // Validasi file readable
-                if (!$file->isValid()) {
-                    return back()->withErrors([
-                        'certificate_file' => 'File tidak valid atau corrupt'
-                    ])->withInput();
-                }
-                
-                // ✅ Store new file first
-                $typePrefix = str_replace('_', '-', $validated['type']);
-                $programSlug = Str::slug(Str::limit($validated['study_program'], 50));
-                $filename = $typePrefix . '_' . 
-                            $programSlug . '_' . 
-                            time() . '_' . 
-                            uniqid() . 
-                            '.pdf';
-                
-                $path = $file->storeAs('accreditations', $filename, 'public');
-                
-                if (!$path) {
-                    throw new \Exception('Gagal menyimpan file ke storage');
-                }
-                
-                // ✅ Verify file tersimpan
-                if (!Storage::disk('public')->exists($path)) {
-                    throw new \Exception('File tidak ditemukan setelah upload');
-                }
-                
-                // ✅ Delete old file AFTER new file successfully stored
-                if ($accreditation->certificate_file && 
-                    Storage::disk('public')->exists($accreditation->certificate_file)) {
-                    Storage::disk('public')->delete($accreditation->certificate_file);
-                    Log::info('Old file deleted', [
-                        'file' => $accreditation->certificate_file
-                    ]);
-                }
-                
-                $validated['certificate_file'] = $path;
-                
-                Log::info('File replaced successfully', [
-                    'old_file' => $accreditation->certificate_file,
-                    'new_file' => $filename
-                ]);
-                
-            } catch (\Exception $e) {
-                Log::error('File upload error during update', [
-                    'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
-                ]);
-                
-                return back()->withErrors([
-                    'certificate_file' => 'Gagal mengupload file: ' . $e->getMessage()
-                ])->withInput();
-            }
+        if ($newUploadedFile !== null) {
+            $validated['certificate_file'] = $newUploadedFile;
         }
 
         DB::beginTransaction();
-        
+
         try {
             $accreditation->update($validated);
-            
+
             DB::commit();
-            
+
+            if ($newUploadedFile !== null && $oldFile && Storage::disk('public')->exists($oldFile)) {
+                Storage::disk('public')->delete($oldFile);
+                Log::info('Old file deleted', [
+                    'file' => $oldFile,
+                    'new_file' => $newUploadedFile
+                ]);
+            }
+
             Log::info('Accreditation updated successfully', [
                 'id' => $accreditation->id,
                 'type' => $accreditation->type,
@@ -458,19 +226,177 @@ class AccreditationController extends Controller
             return redirect()
                 ->route('admin.accreditations.index')
                 ->with('success', $successMessage);
-                
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
-            
+
+            if ($newUploadedFile !== null) {
+                Storage::disk('public')->delete($newUploadedFile);
+                Log::info('Rolled back file upload during update', [
+                    'file' => $newUploadedFile
+                ]);
+            }
+
             Log::error('Database update error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return back()->withErrors([
-                'error' => 'Terjadi kesalahan saat mengupdate data: ' . $e->getMessage()
+                'error' => $this->friendlyDatabaseErrorMessage($e, 'mengupdate data')
             ])->withInput();
         }
+    }
+
+    /**
+     * Validate and normalize accreditation payload for store and update.
+     */
+    private function validateAccreditation(Request $request, ?Accreditation $accreditation = null): array
+    {
+        $uniqueCertificateRule = Rule::unique('accreditations')
+            ->where('type', $request->type)
+            ->where('study_program', $request->study_program);
+
+        if ($accreditation) {
+            $uniqueCertificateRule->ignore($accreditation->id);
+        }
+
+        $validated = $request->validate([
+            'type' => [
+                'required',
+                Rule::in(array_keys(Accreditation::types()))
+            ],
+            'category' => [
+                'nullable',
+                'string',
+                'max:100'
+            ],
+            'study_program' => 'required|string|max:255',
+            'grade' => [
+                'required',
+                Rule::in(array_keys(Accreditation::grades()))
+            ],
+            'accreditation_body' => 'required|string|max:100',
+            'certificate_number' => [
+                'nullable',
+                'string',
+                'max:100',
+                $uniqueCertificateRule,
+            ],
+            'valid_from' => 'nullable|date|before_or_equal:valid_until',
+            'valid_until' => 'required|date',
+            'description' => 'nullable|string|max:2000',
+            'certificate_file' => [
+                'nullable',
+                'file',
+                'mimes:pdf',
+                'max:5120',
+            ],
+            'is_active' => 'boolean',
+            'is_historical' => 'boolean',
+        ], [
+            'type.required' => 'Tipe akreditasi wajib dipilih',
+            'type.in' => 'Tipe akreditasi tidak valid',
+            'study_program.required' => 'Nama program/institusi wajib diisi',
+            'grade.required' => 'Peringkat akreditasi wajib dipilih',
+            'accreditation_body.required' => 'Lembaga akreditasi wajib dipilih',
+            'certificate_file.mimes' => 'File harus berupa PDF',
+            'certificate_file.max' => 'Ukuran file maksimal 5MB',
+            'certificate_number.unique' => 'Nomor sertifikat sudah terdaftar untuk tipe dan program ini',
+            'valid_until.required' => 'Tanggal berlaku sampai wajib diisi',
+            'valid_from.before_or_equal' => 'Tanggal berlaku dari harus sebelum atau sama dengan tanggal berlaku sampai',
+        ]);
+
+        $validated['is_active'] = $request->has('is_active');
+        $validated['is_historical'] = $request->has('is_historical');
+
+        if ($validated['is_historical']) {
+            $validated['is_active'] = false;
+        }
+
+        if ($validated['type'] === Accreditation::TYPE_PT) {
+            $validated['category'] = null;
+        }
+
+        return $validated;
+    }
+
+    /**
+     * Validate and store an uploaded PDF certificate on the public disk.
+     */
+    private function uploadCertificateFile(Request $request, string $type, string $studyProgram): ?string
+    {
+        if (!$request->hasFile('certificate_file')) {
+            return null;
+        }
+
+        $file = $request->file('certificate_file');
+
+        if (!in_array($file->getMimeType(), ['application/pdf'], true)) {
+            throw ValidationException::withMessages([
+                'certificate_file' => 'File harus berupa PDF yang valid',
+            ]);
+        }
+
+        if (strtolower($file->getClientOriginalExtension()) !== 'pdf') {
+            throw ValidationException::withMessages([
+                'certificate_file' => 'File harus memiliki ekstensi .pdf',
+            ]);
+        }
+
+        if (!$file->isValid()) {
+            throw ValidationException::withMessages([
+                'certificate_file' => 'File tidak valid atau corrupt',
+            ]);
+        }
+
+        try {
+            $typePrefix = str_replace('_', '-', $type);
+            $programSlug = Str::slug(Str::limit($studyProgram, 50));
+            $filename = $typePrefix . '_' .
+                        $programSlug . '_' .
+                        time() . '_' .
+                        uniqid() .
+                        '.pdf';
+
+            $path = $file->storeAs('accreditations', $filename, 'public');
+
+            if (!$path || !Storage::disk('public')->exists($path)) {
+                throw new \RuntimeException('Gagal menyimpan file ke storage');
+            }
+
+            Log::info('File uploaded successfully', [
+                'filename' => $filename,
+                'path' => $path,
+                'size' => $file->getSize()
+            ]);
+
+            return $path;
+        } catch (\Throwable $e) {
+            Log::error('File upload error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            throw ValidationException::withMessages([
+                'certificate_file' => 'Gagal mengupload file: ' . $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Convert database exceptions into user-friendly Indonesian messages without leaking raw SQL.
+     */
+    private function friendlyDatabaseErrorMessage(\Throwable $e, string $actionLabel): string
+    {
+        if ($e instanceof QueryException && ((int) ($e->errorInfo[1] ?? 0) === 1062 || str_contains($e->getMessage(), '1062'))) {
+            if (str_contains($e->getMessage(), 'slug')) {
+                return 'Terjadi duplikasi slug data akreditasi. Silakan coba lagi.';
+            }
+
+            return 'Nomor sertifikat sudah terdaftar untuk tipe dan program studi ini.';
+        }
+
+        return 'Terjadi kesalahan saat ' . $actionLabel . '. Silakan coba lagi atau hubungi administrator.';
     }
 
     /**

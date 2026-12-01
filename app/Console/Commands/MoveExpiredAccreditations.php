@@ -36,6 +36,7 @@ class MoveExpiredAccreditations extends Command
         // Pindahkan PT yang expired
         $this->line('📋 Checking Perguruan Tinggi accreditations...');
         $expiredPT = Accreditation::where('type', Accreditation::TYPE_PT)
+            ->where('is_historical', false)
             ->where('valid_until', '<', now())
             ->get();
         
@@ -43,7 +44,7 @@ class MoveExpiredAccreditations extends Command
             foreach ($expiredPT as $acc) {
                 try {
                     $acc->update([
-                        'type' => Accreditation::TYPE_PT_OLD,
+                        'is_historical' => true,
                         'is_active' => false
                     ]);
                     $moved++;
@@ -67,6 +68,7 @@ class MoveExpiredAccreditations extends Command
         // Pindahkan Prodi yang expired
         $this->line('📋 Checking Program Studi accreditations...');
         $expiredProdi = Accreditation::where('type', Accreditation::TYPE_PRODI)
+            ->where('is_historical', false)
             ->where('valid_until', '<', now())
             ->get();
         
@@ -74,7 +76,7 @@ class MoveExpiredAccreditations extends Command
             foreach ($expiredProdi as $acc) {
                 try {
                     $acc->update([
-                        'type' => Accreditation::TYPE_PRODI_OLD,
+                        'is_historical' => true,
                         'is_active' => false
                     ]);
                     $moved++;

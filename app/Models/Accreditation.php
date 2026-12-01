@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -267,7 +268,7 @@ protected static function boot()
             $slug = $baseSlug;
             $count = 1;
             
-            while (static::where('slug', $slug)->exists()) {
+            while (static::withTrashed()->where('slug', $slug)->exists()) {
                 $slug = $baseSlug . '-' . $count;
                 $count++;
             }
@@ -288,7 +289,7 @@ protected static function boot()
             $count = 1;
             
             // Ignore current record saat cek duplikat
-            while (static::where('slug', $slug)
+            while (static::withTrashed()->where('slug', $slug)
                         ->where('id', '!=', $accreditation->id)
                         ->exists()) {
                 $slug = $baseSlug . '-' . $count;

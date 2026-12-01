@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Accreditation;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class FrontendAccreditationController extends Controller
 {
@@ -182,7 +183,7 @@ class FrontendAccreditationController extends Controller
 
         $path = Storage::disk('public')->path($accreditation->certificate_file);
         $name = $accreditation->type . '_' .
-                $accreditation->study_program . '_' . 
+                Str::slug($accreditation->study_program) . '_' . 
                 $accreditation->grade . '_' . 
                 $accreditation->valid_until->format('Y') . '.pdf';
 
