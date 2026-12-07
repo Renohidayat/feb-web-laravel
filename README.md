@@ -1,59 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portal Web FEB UNSAP
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web resmi Fakultas Ekonomi dan Bisnis, Universitas Sebelas April (FEB UNSAP), Sumedang. Dibangun menggunakan Laravel 12 untuk mengelola informasi akademik, profil fakultas, layanan pengajuan surat mahasiswa, dan publikasi konten melalui panel admin.
 
-## About Laravel
+## Teknologi yang Digunakan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Komponen | Paket / Versi |
+| --- | --- |
+| Backend | PHP ^8.2, Laravel ^12.0 |
+| Autentikasi & Keamanan | Laravel Breeze ^2.3, Laravel Socialite ^5.23 (Google OAuth), Spatie Laravel CSP ^3.25, Mews Purifier ^3.4 |
+| Pengolahan Dokumen & Media | PHPOffice PHPWord ^1.4, Maatwebsite Excel ^3.1, Intervention Image ^3.11 |
+| Analitik | Spatie Laravel Analytics ^5.6 |
+| Frontend | Vite ^7.0.7, Tailwind CSS, Alpine.js ^3.4.2, Axios ^1.11.0 |
+| Pengujian & Linter | Pest ^3.8, Laravel Pint ^1.24 |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Halaman Publik
+- Profil fakultas: sejarah, sambutan dekan, visi dan misi, keunggulan kompetitif, struktur organisasi, sarana prasarana, serta informasi kemahasiswaan.
+- Akademik: daftar program studi, data akreditasi (institusi, program studi, riwayat, dan unduh sertifikat), direktori dosen, kalender akademik, jadwal perkuliahan, dan jurnal.
+- Publikasi dan media: berita beserta kategori dan arsip, agenda kegiatan dengan tampilan kalender, informasi beasiswa, serta galeri foto dan media.
+- Arsip dokumen: pengunduhan dokumen umum dan dokumen terstruktur berdasarkan kategori serta folder (mendukung pratinjau dan unduh).
+- Pencarian global (`/pencarian`) dan halaman kontak.
 
-## Learning Laravel
+### Portal Mahasiswa & Layanan Surat
+- Autentikasi mahasiswa melalui halaman login khusus maupun Google OAuth.
+- Dashboard mahasiswa (`/student/dashboard`).
+- Pengajuan surat online (`/letters`) berdasarkan template surat yang tersedia, lengkap dengan pelacakan status, pembatalan pengajuan, serta pengunduhan surat dan lampiran.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Panel Admin (`/admin`)
+- Pengelolaan konten: berita, kategori, agenda, galeri/album, hero slider, dan statistik.
+- Pengelolaan akademik dan institusi: program studi, akreditasi, dosen, mahasiswa (termasuk impor data Excel), fasilitas, struktur organisasi, profil, beasiswa, jurnal, dan file akademik.
+- Pengelolaan dokumen dan persuratan: dokumen folder, template surat, dan pemrosesan pengajuan surat mahasiswa.
+- Manajemen pengguna dan pengaturan situs.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Prasyarat
 
-## Laravel Sponsors
+- PHP >= 8.2 dengan ekstensi standar Laravel (`bcmath`, `ctype`, `fileinfo`, `json`, `mbstring`, `openssl`, `pdo`, `tokenizer`, `xml`, `gd`/`imagick`, `zip`)
+- Composer
+- Node.js dan npm
+- Database (SQLite, MySQL, atau PostgreSQL)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Instalasi Lokal
 
-### Premium Partners
+1. Clone repository dan masuk ke direktori proyek:
+   ```bash
+   git clone https://github.com/Renohidayat/feb-web-laravel.git
+   cd feb-web-laravel
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+2. Pasang dependensi PHP dan JavaScript:
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Contributing
+3. Salin file konfigurasi environment dan buat application key:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. Sesuaikan konfigurasi database pada file `.env` (default `.env.example` menggunakan `sqlite`). Jika menggunakan MySQL, ubah `DB_CONNECTION` beserta kredensial host, nama database, username, dan password.
 
-## Code of Conduct
+5. Jalankan migrasi dan seeder:
+   ```bash
+   php artisan migrate --seed
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+6. Buat symbolic link untuk penyimpanan publik:
+   ```bash
+   php artisan storage:link
+   ```
 
-## Security Vulnerabilities
+7. Jalankan server pengembangan:
+   ```bash
+   composer run dev
+   ```
+   Perintah `composer run dev` menjalankan `php artisan serve`, `queue:listen`, `pail`, dan `npm run dev` secara bersamaan. Jika ingin menjalankan secara terpisah, gunakan `php artisan serve` dan `npm run dev`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Perintah Lainnya
 
-## License
+- Build aset produksi:
+  ```bash
+  npm run build
+  ```
+- Menjalankan pengujian:
+  ```bash
+  composer test
+  ```
+- Formatting kode dengan Laravel Pint:
+  ```bash
+  ./vendor/bin/pint
+  ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Struktur Route Utama
+
+- `routes/frontend.php`: Halaman publik, profil, berita, agenda, akreditasi, galeri, dan dokumen.
+- `routes/student.php` & `routes/student-auth.php`: Autentikasi mahasiswa dan layanan pengajuan surat.
+- `routes/admin.php` & `routes/admin/*.php`: Seluruh endpoint panel administrasi (dilindungi middleware `auth` dan `admin`).
+- `routes/web.php`: Route autentikasi Google OAuth, pencarian global, dan penggabungan file route utama.
+
+## Lisensi
+
+Proyek ini menggunakan lisensi [MIT](https://opensource.org/licenses/MIT).
